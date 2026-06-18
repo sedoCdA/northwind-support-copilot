@@ -299,8 +299,9 @@ class CopilotMVP:
         print(f"  Loading embedding model: {embed_model_name} (first run downloads ~90MB)...")
         self.embed_model = SentenceTransformer(embed_model_name)
 
-        # ChromaDB in-memory vector store
-        self.chroma = chromadb.EphemeralClient()
+        # ChromaDB persistent vector store
+        chroma_path = os.getenv("CHROMA_DB_PATH", "./chroma_db")
+        self.chroma = chromadb.PersistentClient(path=chroma_path)
         self.collection = None
 
         print(f"  LLM: Groq / {self.llm_model}")
@@ -322,6 +323,10 @@ class CopilotMVP:
             name="northwind_support",
             metadata={"hnsw:space": "cosine"}
         )
+
+        if getattr(self, 'force_reingest', False) == False and self.collection.count() > 0:
+            print(f"  [INFO] Vector store already contains {self.collection.count()} chunks. Skipping ingestion.")
+            return self.collection.count()
 
         total_chunks = 0
 
@@ -551,6 +556,11 @@ def run_hallucination_audit(copilot: CopilotMVP, questions: List[str]) -> None:
 # ============================================================================
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Northwind Support Copilot MVP")
+    parser.add_argument("--reingest", action="store_true", help="Force re-ingestion of documents")
+    args, unknown = parser.parse_known_args()
+
     print("\n" + "="*60)
     print(" NORTHWIND SUPPORT COPILOT - Phase 1 MVP")
     print("   Powered by Groq (LLaMA3) + sentence-transformers")
@@ -560,8 +570,15 @@ def main():
         # Initialize
         print("\n Initializing...")
         copilot = CopilotMVP()
+        copilot.force_reingest = args.reingest
 
         # Ingest documents
+        if args.reingest:
+            try:
+                copilot.chroma.delete_collection("northwind_support")
+            except Exception:
+                pass
+
         copilot.ingest_docs(SAMPLE_DOCS)
 
         # Demo: Run a few example questions

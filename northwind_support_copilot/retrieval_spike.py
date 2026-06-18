@@ -320,6 +320,8 @@ class RetrieverSpike:
         self.embed_model = SentenceTransformer(embed_model_name)
         
         # Chroma in-memory client (chromadb 0.4+ API)
+        # Note: We intentionally use EphemeralClient here because this is a one-shot
+        # test script. For the actual app, we use PersistentClient.
         self.chroma = chromadb.EphemeralClient()
         
         self.collection = None

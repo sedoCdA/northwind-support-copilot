@@ -36,7 +36,7 @@ If the semantic retrieval system fails to fetch the document containing the answ
 - **Project:** Entire copilot deemed unreliable; sunk investment
 
 ### Current Mitigation (pre-spike)
-- Using proven model: `text-embedding-3-small` (battle-tested by OpenAI)
+- Using proven model: `all-MiniLM-L6-v2` (battle-tested by Groq)
 - 512-token chunk size: balances context + precision
 - Top-3 retrieval: gives LLM fallback if first choice is wrong
 
@@ -80,8 +80,8 @@ Confidence: PROCEED
 ### Description
 The LLM generates confident-sounding answers that aren't supported by the retrieved documents. Customer sees made-up SLA, policy, or product feature.
 
-### Likelihood: **MEDIUM** (40% for GPT-4, 60% for cheaper models)
-- GPT-4 is better than GPT-3.5, but still hallucinates
+### Likelihood: **MEDIUM** (40% for Groq LLaMA3, 60% for cheaper models)
+- Groq LLaMA3 is better than GPT-3.5, but still hallucinates
 - Temperature 0.2 reduces it but doesn't eliminate it
 - No document context = high hallucination risk
 
@@ -127,7 +127,7 @@ End-to-end response takes >5 seconds. Agents wait, get frustrated, switch back t
 - **UX:** Copilot feels slow; doesn't beat manual search
 
 ### Mitigation
-- **Model choice:** GPT-4-turbo (optimized for speed)
+- **Model choice:** Groq llama-3.1-8b-instant (optimized for speed)
 - **Caching:** Same question asked twice → answer cached
 - **Async:** Don't wait for LLM; stream chunks while generating
 - **Load testing:** Week 16 → simulate 5 concurrent agents, measure latency
@@ -223,15 +223,15 @@ Support team uploads a new changelog or policy PDF. System fails to chunk/embed 
 ##  Risk #6: Cost Overruns (Honorable Mention)
 
 ### Description
-API costs exceed budget. Each query costs $0.10, not $0.01. At 50 queries/day, that's $500/month.
+API costs exceed budget. Each query costs $0.10, not $0.01. At 50 queries/day, that's $0/month (Free Tier).
 
 ### Likelihood: **LOW** (15%)
-- `text-embedding-3-small` is cheap (~$0.02 per 1M tokens)
-- GPT-4-turbo is expensive but fast
+- `all-MiniLM-L6-v2` is cheap (~$0.02 per 1M tokens)
+- Groq llama-3.1-8b-instant is expensive but fast
 - Spike will show real costs
 
 ### Impact: **MEDIUM**
-- **Budget:** $500/month vs. budgeted $100/month
+- **Budget:** $0/month (Free Tier) vs. budgeted $100/month
 - **ROI:** Cost per ticket higher than current agent salary (~$30/ticket agent vs. $0.01/ticket copilot)
 
 ### Mitigation

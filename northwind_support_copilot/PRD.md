@@ -82,7 +82,7 @@ Agent spends 30 seconds reviewing instead of 15 minutes searching.
 
 ### In Scope [PASS]
 - Semantic search across 200+ documents (Chroma + embeddings)
-- LLM-powered answer generation (OpenAI GPT-4 or Claude)
+- LLM-powered answer generation (Groq Groq LLaMA3 or Claude)
 - Citation + source linking (which doc answered this?)
 - One bounded action: **Draft ticket reply** (agent copies into Zendesk)
 - Latency <2s (p95)
@@ -187,13 +187,13 @@ Agent spends 30 seconds reviewing instead of 15 minutes searching.
 **Definition:** Total API cost (LLM + embeddings) ÷ number of queries answered.
 
 **How Measured:**
-- Sum OpenAI/Claude API bills monthly
+- Sum Groq/Claude API bills monthly
 - Divide by total queries answered
 - Track: embedding cost + generation cost per query
 
 **Target:** <$0.01/query  
 **Floor:** <$0.05/query  
-**Why it matters:** At 50 tickets/day, exceeding $0.05/query = $2,500/month. Must be <$500/month.
+**Why it matters:** At 50 tickets/day, exceeding $0.05/query = $2,500/month. Must be <$0/month (Free Tier).
 
 ---
 
@@ -221,7 +221,7 @@ Agent spends 30 seconds reviewing instead of 15 minutes searching.
 
 ### Dependencies
 - Support lead provides 25-30 real docs (PDFs, Markdown)
-- OpenAI API access (or Claude API)
+- Groq API access (or Claude API)
 - Zendesk webhook for real-time ticket logging (Phase 1.5)
 
 ---

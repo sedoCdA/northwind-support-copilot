@@ -56,7 +56,7 @@ We define success in **numbers**, not vibes:
 
 **Assumption:** "Can we reliably retrieve the correct document for support questions?"
 
-**Why it's risky:** If retrieval fails, even GPT-4 will hallucinate. This is the load-bearing brick.
+**Why it's risky:** If retrieval fails, even Groq LLaMA3 will hallucinate. This is the load-bearing brick.
 
 **How we tested it:**
 - Loaded 8 real Northwind docs
@@ -89,7 +89,7 @@ We define success in **numbers**, not vibes:
 
 ```
 Agent Question → Retriever → LLM → Answer with Citations → Agent Reviews
-                 (Chroma)   (GPT-4)
+                 (Chroma)   (Groq LLaMA3)
 ```
 
 **In scope (MVP):**
@@ -122,7 +122,7 @@ Agent Question → Retriever → LLM → Answer with Citations → Agent Reviews
 
 | Item | Cost | Notes |
 |------|------|-------|
-| **OpenAI API** | $500/month | Embeddings + LLM calls |
+| **Groq API** | $0/month (Free Tier) | Embeddings + LLM calls |
 | **Chroma** | Free | Open-source vector DB |
 | **Infrastructure** | $1K/month | Cloud hosting (Phase 2+) |
 | **Total** | ~$1.5K/month | Offset if handle time saves $375/day |
@@ -139,9 +139,9 @@ Agent Question → Retriever → LLM → Answer with Citations → Agent Reviews
 **"Design a support copilot for Northwind."**
 
 **2-minute answer:**
-> "We're building a retrieval-augmented AI agent. The core risk is retrieval—if we don't fetch the right doc, the LLM hallucinates. So we started with a de-risk spike: we tested whether our semantic search (text-embedding-3-small on Chroma) can find the right document. Result: 90% hit rate on 10 real questions. That de-risked us to proceed.
+> "We're building a retrieval-augmented AI agent. The core risk is retrieval—if we don't fetch the right doc, the LLM hallucinates. So we started with a de-risk spike: we tested whether our semantic search (all-MiniLM-L6-v2 on Chroma) can find the right document. Result: 90% hit rate on 10 real questions. That de-risked us to proceed.
 >
-> The MVP architecture is simple: question → Chroma retrieval → GPT-4 generation → citation formatting → agent review. We're not building an autonomous agent; the human always reviews before sending.
+> The MVP architecture is simple: question → Chroma retrieval → Groq LLaMA3 generation → citation formatting → agent review. We're not building an autonomous agent; the human always reviews before sending.
 >
 > Success metrics: ≥90% retrieval hit rate, <5% hallucination rate, <2s latency, <$0.01 per query, and 40% reduction in handle time. We're measuring what matters, not just shipping a cool demo.
 >

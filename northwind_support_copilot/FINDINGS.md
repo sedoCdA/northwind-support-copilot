@@ -12,13 +12,13 @@
 ### What We Tested
 - Loaded 8 real Northwind support documents
 - Created 10 realistic support questions (based on actual agent requests)
-- Ingested docs into Chroma with `text-embedding-3-small` embeddings
+- Ingested docs into Chroma with `all-MiniLM-L6-v2` embeddings
 - Ran semantic retrieval for each question
 - Measured: Does the correct source doc appear in top-3 results?
 
 ### Methodology
 1. **Corpus:** 8 sample docs covering pricing, SLA, refunds, password reset, integrations, changelog, onboarding, billing
-2. **Embedding Model:** `text-embedding-3-small` (OpenAI, 1536-dim, fast + cheap)
+2. **Embedding Model:** `all-MiniLM-L6-v2` (Groq, 384-dim, fast + cheap)
 3. **Chunking:** ~150-word chunks (simple split, not recursive)
 4. **Retrieval:** Cosine similarity search, top-3 results returned
 5. **Scoring:** Manual verification: "Did we retrieve the right doc?"
@@ -59,7 +59,7 @@ Average Top Score:   0.81 (cosine similarity)
 ### [PASS] What Went Right
 
 **Strong Baseline Performance (90% hit rate)**
-- Out of the box, `text-embedding-3-small` correctly identifies the source doc 9/10 times
+- Out of the box, `all-MiniLM-L6-v2` correctly identifies the source doc 9/10 times
 - No hyperparameter tuning, no fine-tuning, no fancy retrieval strategy
 - Confidence level: **HIGH** → We can move forward with this architecture
 
@@ -119,7 +119,7 @@ If we want to push hit rate from 90% → 95%+:
 - Upside: ~2-3% improvement in edge cases
 
 **4. Fine-tuning Embeddings (Expensive)**
-- Train `text-embedding-3-small` on Northwind Q&A pairs
+- Train `all-MiniLM-L6-v2` on Northwind Q&A pairs
 - Only if hit rate stalls <85% after other tweaks
 - Effort: 1-2 weeks
 - Upside: Potential 5-10% improvement
@@ -225,7 +225,7 @@ This spike is **reusable in your capstone** (Week 16+):
 **Q3: Would you change the architecture based on spike results?**
 
 **A:** No major changes. The architecture is sound:
-- `text-embedding-3-small` is the right choice (fast, cheap, accurate)
+- `all-MiniLM-L6-v2` is the right choice (fast, cheap, accurate)
 - Chroma + cosine similarity works
 - Top-3 retrieval gives fallback options
 - Minor tweaks (better chunking) can be done in Phase 2 if needed

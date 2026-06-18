@@ -96,7 +96,7 @@ class Chunk(BaseModel):
     chunk_index: int = Field(..., description="Order in document (0-indexed)")
     embedding: Optional[List[float]] = Field(
         None, 
-        description="1536-dim vector from text-embedding-3-small"
+        description="384-dim vector from all-MiniLM-L6-v2"
     )
     created_at: datetime = Field(default_factory=datetime.utcnow)
     
@@ -260,7 +260,7 @@ class LLMResponse(BaseModel):
                 "citations": ["Enterprise_SLA.pdf"],
                 "confidence": 0.95,
                 "contains_uncertainty": False,
-                "model_used": "gpt-4-turbo",
+                "model_used": "llama-3.1-8b-instant",
                 "generation_latency_ms": 1100
             }
         }

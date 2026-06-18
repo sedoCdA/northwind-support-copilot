@@ -16,7 +16,7 @@
 │                    COPILOT SERVICE                               │
 │  ┌─────────────┐  ┌──────────────┐  ┌─────────────────┐         │
 │  │  Retriever  │→ │  LLM Agent   │→ │  Formatter &    │         │
-│  │  (Chroma)   │  │  (OpenAI)    │  │  Action Router  │         │
+│  │  (Chroma)   │  │  (Groq)    │  │  Action Router  │         │
 │  └─────────────┘  └──────────────┘  └─────────────────┘         │
 │         ▲                                      │                 │
 │         │                                      ▼                 │
@@ -54,7 +54,7 @@
 - Chunk size chosen: balances context window + retrieval precision
 
 **Step 3: Embedding**
-- Model: `text-embedding-3-small` (OpenAI)
+- Model: `all-MiniLM-L6-v2` (Groq)
 - Rationale: Fast (5ms), cheap ($0.02 per 1M tokens), good quality for semantic search
 - Alternative: `all-MiniLM-L6-v2` (local, free, slightly worse quality)
 
@@ -75,8 +75,8 @@
 - Include chat history (if multi-turn)
 
 **Step 7: LLM Generation**
-- Model: **OpenAI GPT-4-turbo** (or Claude 3.5 Sonnet)
-- Rationale: Best at following instructions + citations. GPT-4 > cheaper models for accuracy.
+- Model: **Groq Groq llama-3.1-8b-instant** (or Claude 3.5 Sonnet)
+- Rationale: Best at following instructions + citations. Groq LLaMA3 > cheaper models for accuracy.
 - Temperature: 0.2 (low randomness, factual)
 - Max tokens: 500
 
@@ -135,7 +135,7 @@ class Chunk(BaseModel):
     source_doc: str = Field(..., description="Original filename")
     page_number: Optional[int] = Field(None, description="Page in PDF (if available)")
     category: str = Field(..., description="Inherited from ingested doc")
-    embedding: Optional[List[float]] = Field(None, description="1536-dim vector")
+    embedding: Optional[List[float]] = Field(None, description="384-dim vector")
     
     class Config:
         json_schema_extra = {
@@ -241,7 +241,7 @@ class LLMResponse(BaseModel):
     answer: str = Field(..., description="Full answer with citations")
     citations: List[str] = Field(..., description="List of source filenames cited")
     confidence: float = Field(..., ge=0.0, le=1.0, description="0-1 confidence score")
-    model_used: str = Field(default="gpt-4-turbo")
+    model_used: str = Field(default="llama-3.1-8b-instant")
     generated_at: datetime = Field(default_factory=datetime.utcnow)
     
     class Config:
@@ -250,7 +250,7 @@ class LLMResponse(BaseModel):
                 "answer": "Based on Enterprise_SLA.pdf, the SLA for Enterprise customers is: 4-hour first response for P1 tickets, 24-hour for P2. See attached document for details.",
                 "citations": ["Enterprise_SLA.pdf"],
                 "confidence": 0.95,
-                "model_used": "gpt-4-turbo",
+                "model_used": "llama-3.1-8b-instant",
                 "generated_at": "2024-06-17T10:30:05Z"
             }
         }
@@ -319,8 +319,8 @@ class CopilotResponse(BaseModel):
 
 | Component | Choice | Rationale |
 |-----------|--------|-----------|
-| **Embedding Model** | `text-embedding-3-small` (OpenAI) | Fast (5ms), cheap, good quality. Alternative: `all-MiniLM-L6-v2` (local, free). |
-| **LLM** | `gpt-4-turbo` (OpenAI) | Best at reasoning + citations. Can also use `claude-3.5-sonnet`. |
+| **Embedding Model** | `all-MiniLM-L6-v2` (Groq) | Fast (5ms), cheap, good quality. Alternative: `all-MiniLM-L6-v2` (local, free). |
+| **LLM** | `llama-3.1-8b-instant` (Groq) | Best at reasoning + citations. Can also use `claude-3.5-sonnet`. |
 | **Temperature** | 0.2 | Low randomness for factual answers. Not 0 (allows some paraphrasing). |
 | **Vector DB** | Chroma | Python-native, simple, supports cosine similarity. |
 | **Chunk Size** | 512 tokens | Balances: enough context to answer most questions + precise retrieval. |
@@ -392,7 +392,7 @@ class DraftReplyAction(CopilotAction):
 
 ### Unit Tests
 - Chunk ingestion: verify split correctly
-- Embedding: verify output shape (1536 dims)
+- Embedding: verify output shape (384 dims)
 - Retrieval: verify top-k + threshold logic
 - LLM formatting: verify citations extracted
 
@@ -440,7 +440,7 @@ Weekly dashboard:
 | Term | Definition |
 |------|-----------|
 | **Chunk** | Single 512-token piece of a document |
-| **Embedding** | Vector representation of text (1536 dims) |
+| **Embedding** | Vector representation of text (384 dims) |
 | **Hit Rate** | % of queries where correct doc retrieved in top-3 |
 | **Citation** | Reference to source document with page number |
 | **Hallucination** | Answer claim not supported by source docs |

@@ -350,29 +350,17 @@ class RetrieverSpike:
         for source_name, text_content in docs.items():
             print(f"Ingesting: {source_name}")
             
-            # Simple chunking: split by sentence, then group into ~200-word chunks
-            sentences = text_content.split(".")
-            chunks_for_doc = []
-            current_chunk = []
+            from chunking import RecursiveChunker
+            chunker = RecursiveChunker(target_words=150, overlap_words=50)
+            valid_chunks = chunker.chunk(text_content)
             
-            for sentence in sentences:
-                current_chunk.append(sentence)
-                if len(" ".join(current_chunk).split()) >= 150:
-                    chunks_for_doc.append(". ".join(current_chunk) + ".")
-                    current_chunk = []
-            
-            if current_chunk:
-                chunks_for_doc.append(". ".join(current_chunk))
-            
-            # Embed and store chunks (batch for speed)
-            valid_chunks = [
+            valid_chunks_with_indices = [
                 (i, chunk_text.strip())
-                for i, chunk_text in enumerate(chunks_for_doc)
-                if len(chunk_text.strip()) >= 10
+                for i, chunk_text in enumerate(valid_chunks)
             ]
             
-            if valid_chunks:
-                chunk_indices, chunk_texts = zip(*valid_chunks)
+            if valid_chunks_with_indices:
+                chunk_indices, chunk_texts = zip(*valid_chunks_with_indices)
                 # Batch embed with sentence-transformers (fast, local, free)
                 embeddings = self.embed_model.encode(
                     list(chunk_texts), show_progress_bar=False
@@ -392,7 +380,7 @@ class RetrieverSpike:
                 chunk_id += len(valid_chunks)
                 total_chunks += len(valid_chunks)
             
-            print(f"  [PASS] {len(chunks_for_doc)} chunks created")
+            print(f"  [PASS] {len(valid_chunks)} chunks created")
         
         print(f"\n[PASS] Total chunks ingested: {total_chunks}")
         return total_chunks

@@ -333,21 +333,11 @@ class CopilotMVP:
         for source_name, text_content in docs.items():
             print(f"  Ingesting: {source_name}")
 
-            # Chunk by sentences, group into ~150-word chunks
-            sentences = text_content.split(".")
-            chunks = []
-            current = []
+            from chunking import RecursiveChunker
+            chunker = RecursiveChunker(target_words=150, overlap_words=50)
+            valid_chunks = chunker.chunk(text_content)
 
-            for sentence in sentences:
-                current.append(sentence)
-                if len(" ".join(current).split()) >= 150:
-                    chunks.append(". ".join(current) + ".")
-                    current = []
-            if current:
-                chunks.append(". ".join(current))
-
-            # Filter out tiny chunks
-            valid = [(i, c.strip()) for i, c in enumerate(chunks) if len(c.strip()) >= 10]
+            valid = [(i, c.strip()) for i, c in enumerate(valid_chunks)]
             if not valid:
                 continue
 

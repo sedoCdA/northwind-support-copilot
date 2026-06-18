@@ -256,6 +256,7 @@ RULES:
 3. If the answer is not in the documents, say: "I don't have information on this. Please ask a human agent."
 4. Be concise and direct. Customers want quick answers.
 5. Never guess or invent information.
+6. Use the conversation history for context on follow-up questions.
 
 FORMAT:
 - Give a clear, direct answer first.
@@ -303,6 +304,10 @@ class CopilotMVP:
         chroma_path = os.getenv("CHROMA_DB_PATH", "./chroma_db")
         self.chroma = chromadb.PersistentClient(path=chroma_path)
         self.collection = None
+        
+        # Initialize conversation memory
+        from conversation import ConversationMemory
+        self.memory = ConversationMemory()
 
         print(f"  LLM: Groq / {self.llm_model}")
         print(f"  Embeddings: {embed_model_name} (local)")
@@ -386,7 +391,7 @@ class CopilotMVP:
 
         return sources, texts, scores
 
-    def generate_answer(self, question: str, context: str, sources: List[str]) -> LLMResponse:
+    def generate_answer(self, question: str, context: str, sources: List[str], chat_history: List[dict] = None) -> LLMResponse:
         """
         Generate a cited answer using Groq LLM.
         
@@ -394,6 +399,7 @@ class CopilotMVP:
             question: The support agent's question
             context: Retrieved document chunks (formatted)
             sources: Source filenames for the context
+            chat_history: Optional conversation history
         
         Returns:
             LLMResponse with answer, citations, confidence
@@ -407,12 +413,14 @@ Answer (with citations):"""
 
         start = datetime.utcnow()
 
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        if chat_history:
+            messages.extend(chat_history)
+        messages.append({"role": "user", "content": user_message})
+
         response = self.groq_client.chat.completions.create(
             model=self.llm_model,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
+            messages=messages,
             temperature=self.temperature,
             max_tokens=self.max_tokens,
         )
@@ -468,7 +476,10 @@ Answer (with citations):"""
         context = "\n\n".join(context_parts)
 
         # STEP 3: Generate answer with Groq
-        llm_response = self.generate_answer(question, context, sources)
+        llm_response = self.generate_answer(question, context, sources, chat_history=self.memory.get_context())
+
+        # Update memory
+        self.memory.add_exchange(question, llm_response.answer)
 
         total_ms = (datetime.utcnow() - total_start).total_seconds() * 1000
 
@@ -595,6 +606,7 @@ def main():
         # Interactive mode
         print("\n" + "="*60)
         print(" INTERACTIVE MODE - Type your questions (or 'quit' to exit)")
+        print(" Type 'clear' to reset conversation memory.")
         print("="*60)
 
         while True:
@@ -603,6 +615,10 @@ def main():
             if question.lower() in ("quit", "exit", "q"):
                 print("\n Goodbye!")
                 break
+            if question.lower() == "clear":
+                copilot.memory.clear()
+                print("  [INFO] Conversation memory cleared.")
+                continue
             if not question:
                 continue
 

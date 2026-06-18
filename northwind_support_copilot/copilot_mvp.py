@@ -420,18 +420,16 @@ Answer (with citations):"""
         latency_ms = (datetime.utcnow() - start).total_seconds() * 1000
         answer_text = response.choices[0].message.content
 
-        # Extract which sources were cited in the answer
-        cited = [s for s in sources if s in answer_text]
-        if not cited:
+        from citation_verifier import CitationVerifier
+        verifier = CitationVerifier()
+        verification_result = verifier.verify(answer_text, sources)
+        
+        cited = verification_result["valid_citations"]
+        if not cited and not verification_result["contains_uncertainty"]:
             cited = sources[:1]  # Fallback: at least cite the top retrieved doc
-
-        confidence = 0.9 if len(cited) >= 1 else 0.5
-        contains_uncertainty = any(
-            phrase in answer_text.lower()
-            for phrase in ["i don't have", "i don't know", "not sure", "unclear", "[uncertain]"]
-        )
-        if contains_uncertainty:
-            confidence = 0.4
+            
+        confidence = verification_result["confidence"]
+        contains_uncertainty = verification_result["contains_uncertainty"]
 
         return LLMResponse(
             answer=answer_text,
